@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Calculus Calculator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.11.0/math.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.26.0/plotly.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4facfe;
+            --secondary-color: #00f2fe;
+            --accent-color: #764ba2;
+            --text-color: #333;
+            --light-text: #f8f9fa;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --error-color: #dc3545;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --border-radius: 12px;
+            --box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+
+        /* Dark Theme */
+        .dark-theme {
+            --primary-color: #6a11cb;
+            --secondary-color: #2575fc;
+            --accent-color: #a18cd1;
+            --text-color: #f8f9fa;
+            --light-text: #333;
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --error-color: #ff6b6b;
+            --success-color: #4ecdc4;
+            --warning-color: #ffd166;
+            --box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Educational Theme */
+        .edu-theme {
+            --primary-color: #3f51b5;
+            --secondary-color: #2196f3;
+            --accent-color: #009688;
+            --text-color: #2d3748;
+            --light-text: #f8f9fa;
+            --bg-color: #f7fafc;
+            --card-bg: #ffffff;
+            --error-color: #e53935;
+            --success-color: #43a047;
+            --warning-color: #fb8c00;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            line-height: 1.6;
+            transition: var(--transition);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: var(--light-text);
+            text-align: center;
+            padding: 30px 20px;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .theme-switcher {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .theme-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .theme-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .section {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        .section h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-color);
+            font-size: 0.95em;
+        }
+
+        .input-group input, .input-group select, .input-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e1e1;
+            border-radius: var(--border-radius);
+            font-size: 1em;
+            transition: var(--transition);
+            background-color: var(--card-bg);
+            color: var(--text-color);
+        }
+
+        .input-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .input-group input:focus, .input-group select:focus, .input-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: var(--transition);
+            width: 100%;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(79, 172, 254, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: var(--card-bg);
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+        }
+
+        .result {
+            background: rgba(79, 172, 254, 0.1);
+            border-left: 4px solid var(--primary-color);
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 0 var(--border-radius) var(--border-radius) 0;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-size: 0.95em;
+            line-height: 1.7;
+            transition: var(--transition);
+        }
+
+        .result.error {
+            border-left-color: var(--error-color);
+            background: rgba(220, 53, 69, 0.1);
+            color: var(--error-color);
+        }
+
+        .result.success {
+            border-left-color: var(--success-color);
+            background: rgba(40, 167, 69, 0.1);
+        }
+
+        .analysis-section {
+            grid-column: 1 / -1;
+            margin-top: 20px;
+        }
+
+        .graph-container {
+            width: 100%;
+            height: 500px;
+            margin-top: 20px;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            background-color: var(--card-bg);
+        }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .analysis-item {
+            background: rgba(79, 172, 254, 0.1);
+            padding: 15px;
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--success-color);
+            transition: var(--transition);
+        }
+
+        .analysis-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .analysis-item h4 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e1e1e1;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-size: 1em;
+            font-weight: 600;
+            color: var(--text-color);
+            opacity: 0.7;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .tab.active {
+            color: var(--primary-color);
+            opacity: 1;
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--primary-color);
+        }
+
+        .tab:hover {
+            color: var(--primary-color);
+            opacity: 1;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .example-functions {
+            margin-top: 15px;
+            font-size: 0.9em;
+            color: var(--text-color);
+            opacity: 0.8;
+            background: rgba(79, 172, 254, 0.1);
+            padding: 12px;
+            border-radius: var(--border-radius);
+        }
+
+        .example-functions strong {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--primary-color);
+        }
+
+        .example-functions code {
+            background: rgba(79, 172, 254, 0.2);
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin: 0 5px 5px 0;
+            display: inline-block;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .example-functions code:hover {
+            background: rgba(79, 172, 254, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+            margin-left: 5px;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: var(--text-color);
+            color: var(--light-text);
+            text-align: center;
+            border-radius: 6px;
+            padding: 8px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.8em;
+            font-weight: normal;
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .calculator-nav {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            background: rgba(79, 172, 254, 0.1);
+            border-radius: var(--border-radius);
+            padding: 10px;
+        }
+
+        .nav-btn {
+            padding: 10px 20px;
+            margin: 0 5px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-color);
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+        }
+
+        .nav-btn:hover:not(.active) {
+            background: rgba(79, 172, 254, 0.2);
+        }
+
+        .calculator-section {
+            display: none;
+        }
+
+        .calculator-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .formula-display {
+            background: rgba(79, 172, 254, 0.1);
+            padding: 15px;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+            font-size: 1.1em;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .steps-container {
+            margin-top: 20px;
+            background: rgba(79, 172, 254, 0.05);
+            padding: 15px;
+            border-radius: var(--border-radius);
+        }
+
+        .step {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed rgba(79, 172, 254, 0.3);
+        }
+
+        .step:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .step-title {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .step-content {
+            padding-left: 24px;
+            font-size: 0.95em;
+        }
+
+        .diff-type-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .diff-type-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e1e1e1;
+            border-radius: var(--border-radius);
+            background: var(--card-bg);
+            cursor: pointer;
+            text-align: center;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .diff-type-btn.active {
+            border-color: var(--primary-color);
+            background: rgba(79, 172, 254, 0.1);
+            color: var(--primary-color);
+        }
+
+        .diff-type-btn:hover:not(.active) {
+            border-color: var(--primary-color);
+        }
+
+        .area-calculator {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(79, 172, 254, 0.05);
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--success-color);
+        }
+
+        .area-calculator h4 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+                margin-top: 10px;
+            }
+
+            .header p {
+                font-size: 1em;
+            }
+
+            .main-content {
+                padding: 20px;
+                gap: 20px;
+            }
+
+            .section {
+                padding: 20px;
+            }
+
+            .theme-switcher {
+                position: static;
+                justify-content: center;
+                margin-top: 15px;
+            }
+
+            .graph-container {
+                height: 400px;
+            }
+
+            .tabs {
+                overflow-x: auto;
+                white-space: nowrap;
+                padding-bottom: 5px;
+            }
+
+            .tab {
+                padding: 10px 15px;
+                font-size: 0.9em;
+            }
+
+            .diff-type-selector {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .header {
+                padding: 20px 15px;
+            }
+
+            .main-content {
+                padding: 15px;
+            }
+
+            .section {
+                padding: 15px;
+            }
+
+            .input-group input, .input-group select {
+                padding: 10px 12px;
+            }
+
+            .btn {
+                padding: 10px 15px;
+            }
+
+            .graph-container {
+                height: 300px;
+            }
+
+            .analysis-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="edu-theme">
+    <div class="container">
+        <div class="header">
+            <div class="theme-switcher">
+                <button class="theme-btn" onclick="setTheme('default')"><i class="fas fa-sun"></i></button>
+                <button class="theme-btn" onclick="setTheme('dark')"><i class="fas fa-moon"></i></button>
+                <button class="theme-btn" onclick="setTheme('edu')"><i class="fas fa-graduation-cap"></i></button>
+            </div>
+            <h1><i class="fas fa-calculator"></i> Advanced Calculus Calculator</h1>
+            <p>Explore differentiation, integration, and function analysis with step-by-step solutions</p>
+        </div>
+
+        <div class="calculator-nav">
+            <button class="nav-btn active" onclick="showCalculator('differentiation')">Differentiation</button>
+            <button class="nav-btn" onclick="showCalculator('integration')">Integration</button>
+            <button class="nav-btn" onclick="showCalculator('analysis')">Function Analysis</button>
+        </div>
+
+        <!-- Differentiation Calculator -->
+        <div id="differentiation-calculator" class="calculator-section active">
+            <div class="main-content">
+                <div class="section">
+                    <h2><i class="fas fa-slope"></i> Differentiation Calculator</h2>
+                    <div class="formula-display">
+                        f'(x) = lim<sub>h→0</sub> [f(x+h) - f(x)]/h
+                    </div>
+                    
+                    <div class="diff-type-selector">
+                        <button class="diff-type-btn active" onclick="setDiffType('explicit')">Explicit</button>
+                        <button class="diff-type-btn" onclick="setDiffType('implicit')">Implicit</button>
+                        <button class="diff-type-btn" onclick="setDiffType('partial')">Partial</button>
+                    </div>
+                    
+                    <!-- Explicit Differentiation -->
+                    <div id="explicit-diff" class="diff-content">
+                        <div class="input-group">
+                            <label for="diff-function">Function f(x): 
+                                <span class="tooltip">
+                                    <i class="fas fa-info-circle"></i>
+                                    <span class="tooltiptext">Enter a function of x, like x^2 + 3*sin(x)</span>
+                                </span>
+                            </label>
+                            <input type="text" id="diff-function" placeholder="e.g., x^2 + 3*x + 1" value="x^2 + 3*x + 1">
+                        </div>
+                        <div class="input-group">
+                            <label for="diff-order">Order of Derivative:</label>
+                            <select id="diff-order">
+                                <option value="1">1st Derivative (f')</option>
+                                <option value="2">2nd Derivative (f'')</option>
+                                <option value="3">3rd Derivative (f''')</option>
+                                <option value="4">4th Derivative</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Implicit Differentiation -->
+                    <div id="implicit-diff" class="diff-content" style="display:none;">
+                        <div class="input-group">
+                            <label for="implicit-equation">Implicit Equation (in terms of x and y):</label>
+                            <input type="text" id="implicit-equation" placeholder="e.g., x^2 + y^2 = 25" value="x^2 + y^2 = 25">
+                        </div>
+                        <div class="input-group">
+                            <label for="implicit-variable">Differentiate with respect to:</label>
+                            <select id="implicit-variable">
+                                <option value="x">x</option>
+                                <option value="y">y</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Partial Differentiation -->
+                    <div id="partial-diff" class="diff-content" style="display:none;">
+                        <div class="input-group">
+                            <label for="partial-function">Multivariable Function:</label>
+                            <input type="text" id="partial-function" placeholder="e.g., x^2*y + sin(y)" value="x^2*y + sin(y)">
+                        </div>
+                        <div class="input-group">
+                            <label for="partial-variable">Differentiate with respect to:</label>
+                            <select id="partial-variable">
+                                <option value="x">x</option>
+                                <option value="y">y</option>
+                                <option value="z">z</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="partial-order">Order of Derivative:</label>
+                            <select id="partial-order">
+                                <option value="1">1st Partial Derivative</option>
+                                <option value="2">2nd Partial Derivative</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <button class="btn" onclick="calculateDerivative()">
+                        <i class="fas fa-calculator"></i> Calculate Derivative
+                    </button>
+                    <button class="btn btn-secondary" onclick="showDerivativeSteps()">
+                        <i class="fas fa-list-ol"></i> Show Steps
+                    </button>
+                    
+                    <div class="example-functions">
+                        <strong>Try these examples:</strong>
+                        <div id="explicit-examples">
+                            <code onclick="setExample('diff-function', 'x^2 + 3*x + 1')">x^2 + 3*x + 1</code>
+                            <code onclick="setExample('diff-function', 'sin(x) + cos(x)')">sin(x) + cos(x)</code>
+                            <code onclick="setExample('diff-function', 'e^x * ln(x)')">e^x * ln(x)</code>
+                        </div>
+                        <div id="implicit-examples" style="display:none;">
+                            <code onclick="setExample('implicit-equation', 'x^2 + y^2 = 25')">x^2 + y^2 = 25</code>
+                            <code onclick="setExample('implicit-equation', 'x^3 + y^3 = 6xy')">x^3 + y^3 = 6xy</code>
+                            <code onclick="setExample('implicit-equation', 'sin(xy) = x + y')">sin(xy) = x + y</code>
+                        </div>
+                        <div id="partial-examples" style="display:none;">
+                            <code onclick="setExample('partial-function', 'x^2*y + sin(y)')">x^2*y + sin(y)</code>
+                            <code onclick="setExample('partial-function', 'e^(x+y) + x*y*z')">e^(x+y) + x*y*z</code>
+                            <code onclick="setExample('partial-function', 'x^3 + y^2 + z')">x^3 + y^2 + z</code>
+                        </div>
+                    </div>
+                    
+                    <div id="diff-result" class="result" style="display:none;"></div>
+                    <div id="diff-steps" class="steps-container" style="display:none;"></div>
+                </div>
+
+                <div class="section">
+                    <h2><i class="fas fa-chart-line"></i> Derivative Visualization</h2>
+                    <div class="input-group">
+                        <label for="diff-graph-function">Function f(x):</label>
+                        <input type="text" id="diff-graph-function" placeholder="e.g., x^2 - 4" value="x^2 - 4">
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div class="input-group">
+                            <label for="diff-x-min">X Min:</label>
+                            <input type="number" id="diff-x-min" value="-5">
+                        </div>
+                        <div class="input-group">
+                            <label for="diff-x-max">X Max:</label>
+                            <input type="number" id="diff-x-max" value="5">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="diff-show-original">
+                            <input type="checkbox" id="diff-show-original" checked> Show original function
+                        </label>
+                        <label for="diff-show-derivative">
+                            <input type="checkbox" id="diff-show-derivative" checked> Show derivative
+                        </label>
+                    </div>
+                    <button class="btn" onclick="plotDerivative()">
+                        <i class="fas fa-project-diagram"></i> Plot Function & Derivative
+                    </button>
+                    <div id="diff-plot" class="graph-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Integration Calculator -->
+        <div id="integration-calculator" class="calculator-section">
+            <div class="main-content">
+                <div class="section">
+                    <h2><i class="fas fa-integral"></i> Integration Calculator</h2>
+                    <div class="formula-display">
+                        ∫f(x)dx = F(x) + C, where F'(x) = f(x)
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="int-function">Function f(x):</label>
+                        <input type="text" id="int-function" placeholder="e.g., 2*x + 3" value="2*x + 3">
+                    </div>
+                    <div class="input-group">
+                        <label for="int-type">Integration Type:</label>
+                        <select id="int-type">
+                            <option value="indefinite">Indefinite Integral</option>
+                            <option value="definite">Definite Integral</option>
+                            <option value="area">Area Between Curves</option>
+                        </select>
+                    </div>
+                    <div id="definite-bounds" style="display:none;">
+                        <div class="input-group">
+                            <label for="lower-bound">Lower Bound:</label>
+                            <input type="number" id="lower-bound" value="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="upper-bound">Upper Bound:</label>
+                            <input type="number" id="upper-bound" value="1">
+                        </div>
+                    </div>
+                    <div id="area-bounds" style="display:none;">
+                        <div class="input-group">
+                            <label for="area-function1">Function 1 (Top):</label>
+                            <input type="text" id="area-function1" placeholder="e.g., x^2" value="x^2">
+                        </div>
+                        <div class="input-group">
+                            <label for="area-function2">Function 2 (Bottom):</label>
+                            <input type="text" id="area-function2" placeholder="e.g., x" value="x">
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div class="input-group">
+                                <label for="area-lower-bound">Lower Bound:</label>
+                                <input type="number" id="area-lower-bound" value="0">
+                            </div>
+                            <div class="input-group">
+                                <label for="area-upper-bound">Upper Bound:</label>
+                                <input type="number" id="area-upper-bound" value="1">
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn" onclick="calculateIntegral()">
+                        <i class="fas fa-calculator"></i> Calculate Integral
+                    </button>
+                    <button class="btn btn-secondary" onclick="showIntegralSteps()">
+                        <i class="fas fa-list-ol"></i> Show Steps
+                    </button>
+                    
+                    <div class="example-functions">
+                        <strong>Try these examples:</strong>
+                        <code onclick="setExample('int-function', '2*x + 3')">2*x + 3</code>
+                        <code onclick="setExample('int-function', 'x^2')">x^2</code>
+                        <code onclick="setExample('int-function', 'sin(x)')">sin(x)</code>
+                        <code onclick="setExample('int-function', '1/x')">1/x</code>
+                    </div>
+                    
+                    <div id="int-result" class="result" style="display:none;"></div>
+                    <div id="int-steps" class="steps-container" style="display:none;"></div>
+                    
+                    <div id="area-calculator" class="area-calculator" style="display:none;">
+                        <h4>Area Between Curves</h4>
+                        <div id="area-result"></div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2><i class="fas fa-chart-area"></i> Integral Visualization</h2>
+                    <div class="input-group">
+                        <label for="int-graph-function">Function f(x):</label>
+                        <input type="text" id="int-graph-function" placeholder="e.g., x^2" value="x^2">
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div class="input-group">
+                            <label for="int-x-min">X Min:</label>
+                            <input type="number" id="int-x-min" value="-2">
+                        </div>
+                        <div class="input-group">
+                            <label for="int-x-max">X Max:</label>
+                            <input type="number" id="int-x-max" value="2">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="int-show-original">
+                            <input type="checkbox" id="int-show-original" checked> Show original function
+                        </label>
+                        <label for="int-show-integral">
+                            <input type="checkbox" id="int-show-integral" checked> Show integral
+                        </label>
+                        <label for="int-show-area" style="display: none;" id="int-show-area-label">
+                            <input type="checkbox" id="int-show-area"> Show area under curve
+                        </label>
+                    </div>
+                    <button class="btn" onclick="plotIntegral()">
+                        <i class="fas fa-project-diagram"></i> Plot Function & Integral
+                    </button>
+                    <div id="int-plot" class="graph-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Function Analysis -->
+        <div id="analysis-calculator" class="calculator-section">
+            <div class="main-content">
+                <div class="section analysis-section">
+                    <h2><i class="fas fa-chart-pie"></i> Function Analysis & Visualization</h2>
+                    
+                    <div class="tabs">
+                        <button class="tab active" onclick="switchTab('analysis')">Analysis</button>
+                        <button class="tab" onclick="switchTab('graph')">Graph</button>
+                        <button class="tab" onclick="switchTab('comparison')">Comparison</button>
+                    </div>
+
+                    <div id="analysis-content" class="tab-content active">
+                        <div class="input-group">
+                            <label for="analysis-function">Function f(x):</label>
+                            <input type="text" id="analysis-function" placeholder="e.g., x^3 - 3*x^2 + 2*x" value="x^3 - 3*x^2 + 2*x">
+                        </div>
+                        <button class="btn" onclick="analyzeFunction()">
+                            <i class="fas fa-search"></i> Analyze Function
+                        </button>
+                        <div id="analysis-result"></div>
+                    </div>
+
+                    <div id="graph-content" class="tab-content">
+                        <div class="input-group">
+                            <label for="graph-function">Function f(x):</label>
+                            <input type="text" id="graph-function" placeholder="e.g., x^2 - 4" value="x^2 - 4">
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div class="input-group">
+                                <label for="x-min">X Min:</label>
+                                <input type="number" id="x-min" value="-5">
+                            </div>
+                            <div class="input-group">
+                                <label for="x-max">X Max:</label>
+                                <input type="number" id="x-max" value="5">
+                            </div>
+                        </div>
+                        <button class="btn" onclick="plotFunction()">
+                            <i class="fas fa-project-diagram"></i> Plot Function
+                        </button>
+                        <div id="plot" class="graph-container"></div>
+                    </div>
+
+                    <div id="comparison-content" class="tab-content">
+                        <div class="input-group">
+                            <label for="comp-function">Original Function f(x):</label>
+                            <input type="text" id="comp-function" placeholder="e.g., x^2" value="x^2">
+                        </div>
+                        <button class="btn" onclick="plotComparison()">
+                            <i class="fas fa-project-diagram"></i> Show f(x), f'(x), ∫f(x)dx
+                        </button>
+                        <div id="comparison-plot" class="graph-container"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Theme management
+        function setTheme(theme) {
+            document.body.className = theme + '-theme';
+            localStorage.setItem('calculator-theme', theme);
+        }
+
+        // Load saved theme
+        const savedTheme = localStorage.getItem('calculator-theme') || 'edu';
+        setTheme(savedTheme);
+
+        // Current differentiation type
+        let currentDiffType = 'explicit';
+
+        // Set differentiation type
+        function setDiffType(type) {
+            currentDiffType = type;
+            
+            // Update UI
+            document.querySelectorAll('.diff-type-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            document.querySelectorAll('.diff-content').forEach(content => {
+                content.style.display = 'none';
+            });
+            document.getElementById(type + '-diff').style.display = 'block';
+            
+            // Update examples
+            document.querySelectorAll('#explicit-examples, #implicit-examples, #partial-examples').forEach(el => {
+                el.style.display = 'none';
+            });
+            document.getElementById(type + '-examples').style.display = 'block';
+        }
+
+        // Switch between calculator sections
+        function showCalculator(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.calculator-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active class from all nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected section and activate button
+            document.getElementById(sectionId + '-calculator').classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Switch between tabs
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected content and activate tab
+            document.getElementById(tabName + '-content').classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Show/hide integral bounds based on type
+        document.getElementById('int-type').addEventListener('change', function() {
+            const bounds = document.getElementById('definite-bounds');
+            const areaBounds = document.getElementById('area-bounds');
+            const areaCalc = document.getElementById('area-calculator');
+            const areaLabel = document.getElementById('int-show-area-label');
+            
+            bounds.style.display = this.value === 'definite' ? 'block' : 'none';
+            areaBounds.style.display = this.value === 'area' ? 'block' : 'none';
+            areaCalc.style.display = this.value === 'area' ? 'block' : 'none';
+            areaLabel.style.display = this.value === 'definite' ? 'block' : 'none';
+        });
+
+        // Set example function
+        function setExample(elementId, example) {
+            document.getElementById(elementId).value = example;
+        }
+
+        // Calculate derivative based on current type
+        function calculateDerivative() {
+            try {
+                let result = '';
+                
+                if (currentDiffType === 'explicit') {
+                    const functionStr = document.getElementById('diff-function').value;
+                    const order = parseInt(document.getElementById('diff-order').value);
+                    
+                    let derivative = functionStr;
+                    result = `Original function: f(x) = ${functionStr}\n\n`;
+                    
+                    for (let i = 1; i <= order; i++) {
+                        derivative = math.derivative(derivative, 'x').toString();
+                        const orderSuffix = i === 1 ? "'" : i === 2 ? "''" : i === 3 ? "'''" : `^(${i})`;
+                        result += `${i === 1 ? '' : '\n'}f${orderSuffix}(x) = ${derivative}`;
+                    }
+                }
+                else if (currentDiffType === 'implicit') {
+                    const equationStr = document.getElementById('implicit-equation').value;
+                    const variable = document.getElementById('implicit-variable').value;
+                    
+                    // Split equation into left and right parts
+                    const parts = equationStr.split('=');
+                    if (parts.length !== 2) {
+                        throw new Error('Invalid equation format. Use "expression = expression"');
+                    }
+                    
+                    const left = parts[0].trim();
+                    const right = parts[1].trim();
+                    
+                    // Rearrange to form f(x,y) = 0
+                    const implicitFunc = `${left} - (${right})`;
+                    
+                    // Differentiate implicitly
+                    let derivative;
+                    if (variable === 'x') {
+                        derivative = `dy/dx = -(${math.derivative(implicitFunc, 'x').toString()}) / (${math.derivative(implicitFunc, 'y').toString()})`;
+                    } else {
+                        derivative = `dx/dy = -(${math.derivative(implicitFunc, 'y').toString()}) / (${math.derivative(implicitFunc, 'x').toString()})`;
+                    }
+                    
+                    result = `Implicit equation: ${equationStr}\n\n`;
+                    result += `Differentiating with respect to ${variable}:\n`;
+                    result += derivative;
+                }
+                else if (currentDiffType === 'partial') {
+                    const functionStr = document.getElementById('partial-function').value;
+                    const variable = document.getElementById('partial-variable').value;
+                    const order = parseInt(document.getElementById('partial-order').value);
+                    
+                    let derivative = functionStr;
+                    result = `Original function: f(${getVariables(functionStr)}) = ${functionStr}\n\n`;
+                    
+                    for (let i = 1; i <= order; i++) {
+                        derivative = math.derivative(derivative, variable).toString();
+                        const orderSuffix = i === 1 ? '' : i === 2 ? '²' : `^${i}`;
+                        result += `${i === 1 ? '' : '\n'}∂${orderSuffix}f/∂${variable}${orderSuffix} = ${derivative}`;
+                    }
+                }
+                
+                showResult('diff-result', result);
+                document.getElementById('diff-steps').style.display = 'none';
+            } catch (error) {
+                showResult('diff-result', `Error: ${error.message}`, true);
+            }
+        }
+
+        // Helper function to get variables from multivariable function
+        function getVariables(functionStr) {
+            const vars = [];
+            if (functionStr.includes('x')) vars.push('x');
+            if (functionStr.includes('y')) vars.push('y');
+            if (functionStr.includes('z')) vars.push('z');
+            return vars.join(',');
+        }
+
+        // Show derivative steps
+        function showDerivativeSteps() {
+            try {
+                let stepsHTML = '';
+                
+                if (currentDiffType === 'explicit') {
+                    const functionStr = document.getElementById('diff-function').value;
+                    const order = parseInt(document.getElementById('diff-order').value);
+                    
+                    let derivative = functionStr;
+                    
+                    for (let i = 1; i <= order; i++) {
+                        const before = derivative;
+                        derivative = math.derivative(derivative, 'x').toString();
+                        const orderSuffix = i === 1 ? "'" : i === 2 ? "''" : i === 3 ? "'''" : `^(${i})`;
+                        
+                        stepsHTML += `
+                            <div class="step">
+                                <div class="step-title">
+                                    <i class="fas fa-arrow-right"></i> Step ${i}: Calculate f${orderSuffix}(x)
+                                </div>
+                                <div class="step-content">
+                                    <p><strong>Original:</strong> f${i > 1 ? orderSuffix.substring(0, orderSuffix.length-1) : ''}(x) = ${before}</p>
+                                    <p><strong>Derivative:</strong> f${orderSuffix}(x) = ${derivative}</p>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+                else if (currentDiffType === 'implicit') {
+                    const equationStr = document.getElementById('implicit-equation').value;
+                    const variable = document.getElementById('implicit-variable').value;
+                    
+                    // Split equation into left and right parts
+                    const parts = equationStr.split('=');
+                    if (parts.length !== 2) {
+                        throw new Error('Invalid equation format. Use "expression = expression"');
+                    }
+                    
+                    const left = parts[0].trim();
+                    const right = parts[1].trim();
+                    
+                    // Rearrange to form f(x,y) = 0
+                    const implicitFunc = `${left} - (${right})`;
+                    
+                    stepsHTML += `
+                        <div class="step">
+                            <div class="step-title">
+                                <i class="fas fa-arrow-right"></i> Step 1: Rewrite equation
+                            </div>
+                            <div class="step-content">
+                                <p>${left} = ${right}</p>
+                                <p>→ ${implicitFunc} = 0</p>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // Differentiate implicitly
+                    const dfdx = math.derivative(implicitFunc, 'x').toString();
+                    const dfdy = math.derivative(implicitFunc, 'y').toString();
+                    
+                    stepsHTML += `
+                        <div class="step">
+                            <div class="step-title">
+                                <i class="fas fa-arrow-right"></i> Step 2: Differentiate both sides
+                            </div>
+                            <div class="step-content">
+                                <p>∂/∂x[${implicitFunc}] = ∂/∂x[0]</p>
+                                <p>→ ${dfdx} = 0</p>
+                            </div>
+                        </div>
+                    `;
+                    
+                    if (variable === 'x') {
+                        stepsHTML += `
+                            <div class="step">
+                                <div class="step-title">
+                                    <i class="fas fa-arrow-right"></i> Step 3: Solve for dy/dx
+                                </div>
+                                <div class="step-content">
+                                    <p>${dfdx} = 0</p>
+                                    <p>→ dy/dx = -(${dfdx.replace(/d\/dx\[y\]/g, '1')}) / (${dfdy})</p>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        stepsHTML += `
+                            <div class="step">
+                                <div class="step-title">
+                                    <i class="fas fa-arrow-right"></i> Step 3: Solve for dx/dy
+                                </div>
+                                <div class="step-content">
+                                    <p>${dfdy} = 0</p>
+                                    <p>→ dx/dy = -(${dfdy.replace(/d\/dy\[x\]/g, '1')}) / (${dfdx})</p>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+                else if (currentDiffType === 'partial') {
+                    const functionStr = document.getElementById('partial-function').value;
+                    const variable = document.getElementById('partial-variable').value;
+                    const order = parseInt(document.getElementById('partial-order').value);
+                    
+                    let derivative = functionStr;
+                    
+                    for (let i = 1; i <= order; i++) {
+                        const before = derivative;
+                        derivative = math.derivative(derivative, variable).toString();
+                        const orderSuffix = i === 1 ? '' : i === 2 ? '²' : `^${i}`;
+                        
+                        stepsHTML += `
+                            <div class="step">
+                                <div class="step-title">
+                                    <i class="fas fa-arrow-right"></i> Step ${i}: Calculate ∂${orderSuffix}f/∂${variable}${orderSuffix}
+                                </div>
+                                <div class="step-content">
+                                    <p><strong>Original:</strong> ${i > 1 ? `∂${i-1}f/∂${variable}${i > 2 ? `^${i-1}` : ''}` : 'f'} = ${before}</p>
+                                    <p><strong>Derivative:</strong> ∂${orderSuffix}f/∂${variable}${orderSuffix} = ${derivative}</p>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+                
+                document.getElementById('diff-steps').innerHTML = stepsHTML;
+                document.getElementById('diff-steps').style.display = 'block';
+                document.getElementById('diff-result').style.display = 'none';
+            } catch (error) {
+                showResult('diff-result', `Error: ${error.message}`, true);
+            }
+        }
+
+        // Calculate integral
+        function calculateIntegral() {
+            try {
+                const intType = document.getElementById('int-type').value;
+                let result = '';
+                
+                if (intType === 'indefinite') {
+                    // Indefinite integral (symbolic)
+                    const functionStr = document.getElementById('int-function').value;
+                    const integral = calculateSymbolicIntegral(functionStr);
+                    result = `∫(${functionStr}) dx = ${integral} + C`;
+                } 
+                else if (intType === 'definite') {
+                    // Definite integral (numerical)
+                    const functionStr = document.getElementById('int-function').value;
+                    const lowerBound = parseFloat(document.getElementById('lower-bound').value);
+                    const upperBound = parseFloat(document.getElementById('upper-bound').value);
+                    
+                    const expr = math.parse(functionStr);
+                    const compiled = expr.compile();
+                    
+                    // Numerical integration using Simpson's rule
+                    const integralResult = simpsonsRule(compiled, lowerBound, upperBound, 1000);
+                    
+                    result = `∫[${lowerBound} to ${upperBound}] (${functionStr}) dx ≈ ${integralResult.toFixed(6)}`;
+                }
+                else if (intType === 'area') {
+                    // Area between curves
+                    const func1 = document.getElementById('area-function1').value;
+                    const func2 = document.getElementById('area-function2').value;
+                    const lowerBound = parseFloat(document.getElementById('area-lower-bound').value);
+                    const upperBound = parseFloat(document.getElementById('area-upper-bound').value);
+                    
+                    const expr1 = math.parse(func1);
+                    const compiled1 = expr1.compile();
+                    const expr2 = math.parse(func2);
+                    const compiled2 = expr2.compile();
+                    
+                    // Numerical integration using Simpson's rule
+                    const area = simpsonsRuleArea(compiled1, compiled2, lowerBound, upperBound, 1000);
+                    
+                    result = `Area between ${func1} and ${func2} from ${lowerBound} to ${upperBound} ≈ ${area.toFixed(6)}`;
+                    
+                    // Display area result separately
+                    document.getElementById('area-result').innerHTML = `
+                        <p>Area = ∫[${lowerBound} to ${upperBound}] (${func1} - ${func2}) dx ≈ ${area.toFixed(6)}</p>
+                    `;
+                }
+                
+                showResult('int-result', result);
+                document.getElementById('int-steps').style.display = 'none';
+            } catch (error) {
+                showResult('int-result', `Error: ${error.message}`, true);
+            }
+        }
+
+        // Simpson's rule for numerical integration between two functions
+        function simpsonsRuleArea(compiledExpr1, compiledExpr2, a, b, n) {
+            if (n % 2 !== 0) n++; // Ensure n is even
+            
+            const h = (b - a) / n;
+            let sum = (compiledExpr1.evaluate({x: a}) - compiledExpr2.evaluate({x: a})) + 
+                     (compiledExpr1.evaluate({x: b}) - compiledExpr2.evaluate({x: b}));
+            
+            for (let i = 1; i < n; i++) {
+                const x = a + i * h;
+                const factor = i % 2 === 0 ? 2 : 4;
+                sum += factor * (compiledExpr1.evaluate({x: x}) - compiledExpr2.evaluate({x: x}));
+            }
+            
+            return (h / 3) * sum;
+        }
+
+        // Show integral steps
+        function showIntegralSteps() {
+            try {
+                const intType = document.getElementById('int-type').value;
+                let stepsHTML = '';
+                
+                if (intType === 'indefinite') {
+                    // Show symbolic integration steps
+                    const functionStr = document.getElementById('int-function').value;
+                    const integral = calculateSymbolicIntegral(functionStr);
+                    stepsHTML = `
+                        <div class="step">
+                            <div class="step-title">
+                                <i class="fas fa-arrow-right"></i> Step 1: Recognize the integral form
+                            </div>
+                            <div class="step-content">
+                                <p>∫(${functionStr}) dx</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-title">
+                                <i class="fas fa-arrow-right"></i> Step 2: Apply integration rules
+                            </div>
+                            <div class="step-content">
+                                <p>Using standard integration formulas and rules:</p>
+                                <p>∫(${functionStr}) dx = ${integral} + C</p>
+                            </div>
+                        </div>
+                    `;
+                } 
+                else if (intType === 'definite') {
+                    // Show numerical integration steps
+                    const functionStr = document.getElementById('int-function').value;
+                    const lowerBound = parseFloat(document.getElementById('lower-bound').value);
+                    const upperBound = parseFloat(document.getElementById('upper-bound').value);
+                    
+                    stepsHTML = `
+                        <div class="step">
+                            <div class="step-title">
+                                <i class="fas fa-arrow-right"></i> Step 1: Set up definite integral
+                            </div>
+                            <div class="step-content">
+                                <p>∫[${lowerBound} to ${upperBound}] (${functionStr}) dx</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-title">
+                                <i class="fas fa-arrow-right"></i> Step 2: Apply numerical integration (Simpson's Rule)
+                            </div>
+                            <div class="step-content">
+                                <p>Dividing the interval [${lowerBound}, ${upperBound}] into 1000 subintervals</p>
+                                <p>Calculating the approximate area under the curve</p>
+                            </div>
+                        </div>
+                    `;
+                }
+                else if (intType === 'area') {
+                    // Show area between curves steps
+                    const func1 = document.getElementById('area-function1').value;
+                    const func2 = document.getElementById('area-function2').value;
+                    const lowerBound = parseFloat(document.getElementById('area-lower-bound').value);
+                    const upperBound = parseFloat(document.getElementById('area-upper-bound').value);
+                    
+                    stepsHTML = `
+                        <div class="step">
+                            <div class="step-title">
+                                <i class="fas fa-arrow-right"></i> Step 1: Set up area integral
+                            </div>
+                            <div class="step-content">
+                                <p>Area = ∫[${lowerBound} to ${upperBound}] (${func1} - ${func2}) dx</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-title">
+                                <i class="fas fa-arrow-right"></i> Step 2: Apply numerical integration (Simpson's Rule)
+                            </div>
+                            <div class="step-content">
+                                <p>Dividing the interval [${lowerBound}, ${upperBound}] into 1000 subintervals</p>
+                                <p>Calculating the approximate area between the curves</p>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                document.getElementById('int-steps').innerHTML = stepsHTML;
+                document.getElementById('int-steps').style.display = 'block';
+                document.getElementById('int-result').style.display = 'none';
+            } catch (error) {
+                showResult('int-result', `Error: ${error.message}`, true);
+            }
+        }
+
+        // Symbolic integration (basic cases)
+        function calculateSymbolicIntegral(functionStr) {
+            // Handle basic polynomial and elementary functions
+            const basicIntegrals = {
+                'x': 'x^2/2',
+                'x^2': 'x^3/3',
+                'x^3': 'x^4/4',
+                '1': 'x',
+                'sin(x)': '-cos(x)',
+                'cos(x)': 'sin(x)',
+                'e^x': 'e^x',
+                '1/x': 'ln(abs(x))'
+            };
+            
+            // Try to find direct match
+            if (basicIntegrals[functionStr]) {
+                return basicIntegrals[functionStr];
+            }
+            
+            // Handle simple polynomial terms
+            const polyMatch = functionStr.match(/^(\d*)\*?x\^?(\d*)$/);
+            if (polyMatch) {
+                const coeff = polyMatch[1] || '1';
+                const power = polyMatch[2] || '1';
+                const newPower = parseInt(power) + 1;
+                const newCoeff = parseFloat(coeff) / newPower;
+                return `${newCoeff}*x^${newPower}`;
+            }
+            
+            return `∫(${functionStr}) dx (symbolic integration not available for this function)`;
+        }
+
+        // Simpson's rule for numerical integration
+        function simpsonsRule(compiledExpr, a, b, n) {
+            if (n % 2 !== 0) n++; // Ensure n is even
+            
+            const h = (b - a) / n;
+            let sum = compiledExpr.evaluate({x: a}) + compiledExpr.evaluate({x: b});
+            
+            for (let i = 1; i < n; i++) {
+                const x = a + i * h;
+                const factor = i % 2 === 0 ? 2 : 4;
+                sum += factor * compiledExpr.evaluate({x: x});
+            }
+            
+            return (h / 3) * sum;
+        }
+
+        // Analyze function
+        function analyzeFunction() {
+            try {
+                const functionStr = document.getElementById('analysis-function').value;
+                const expr = math.parse(functionStr);
+                const compiled = expr.compile();
+                
+                // Calculate first and second derivatives
+                const firstDeriv = math.derivative(functionStr, 'x').toString();
+                const secondDeriv = math.derivative(firstDeriv, 'x').toString();
+                
+                // Find critical points (approximate)
+                const criticalPoints = findCriticalPoints(firstDeriv);
+                
+                // Domain and range analysis
+                const domain = analyzeDomain(functionStr);
+                
+                let analysisHTML = `
+                    <div class="analysis-grid">
+                        <div class="analysis-item">
+                            <h4>Original Function</h4>
+                            <p>f(x) = ${functionStr}</p>
+                        </div>
+                        <div class="analysis-item">
+                            <h4>First Derivative</h4>
+                            <p>f'(x) = ${firstDeriv}</p>
+                        </div>
+                        <div class="analysis-item">
+                            <h4>Second Derivative</h4>
+                            <p>f''(x) = ${secondDeriv}</p>
+                        </div>
+                        <div class="analysis-item">
+                            <h4>Domain</h4>
+                            <p>${domain}</p>
+                        </div>
+                        <div class="analysis-item">
+                            <h4>Critical Points (approx.)</h4>
+                            <p>${criticalPoints}</p>
+                        </div>
+                        <div class="analysis-item">
+                            <h4>Function Properties</h4>
+                            <p>${analyzeProperties(functionStr)}</p>
+                        </div>
+                    </div>
+                `;
+                
+                document.getElementById('analysis-result').innerHTML = analysisHTML;
+            } catch (error) {
+                document.getElementById('analysis-result').innerHTML = 
+                    `<div class="result error">Error: ${error.message}</div>`;
+            }
+        }
+
+        // Find critical points (numerical approximation)
+        function findCriticalPoints(derivativeStr) {
+            try {
+                const expr = math.parse(derivativeStr);
+                const compiled = expr.compile();
+                const points = [];
+                
+                // Search for zeros in the derivative
+                for (let x = -10; x <= 10; x += 0.1) {
+                    try {
+                        const y = compiled.evaluate({x: x});
+                        const nextY = compiled.evaluate({x: x + 0.1});
+                        
+                        // Sign change indicates a zero
+                        if (Math.sign(y) !== Math.sign(nextY) && Math.abs(y) < 1) {
+                            points.push(x.toFixed(2));
+                        }
+                    } catch (e) {
+                        // Skip points where function is undefined
+                    }
+                }
+                
+                return points.length > 0 ? points.join(', ') : 'None found in [-10, 10]';
+            } catch (error) {
+                return 'Unable to calculate';
+            }
+        }
+
+        // Analyze domain
+        function analyzeDomain(functionStr) {
+            if (functionStr.includes('ln(') || functionStr.includes('log(')) {
+                return 'x > 0 (due to logarithm)';
+            } else if (functionStr.includes('sqrt(')) {
+                return 'x ≥ 0 (due to square root)';
+            } else if (functionStr.includes('1/x') || functionStr.includes('/x')) {
+                return 'x ≠ 0 (due to division by x)';
+            } else {
+                return 'All real numbers (ℝ)';
+            }
+        }
+
+        // Analyze function properties
+        function analyzeProperties(functionStr) {
+            const properties = [];
+            
+            if (functionStr.includes('x^2') || functionStr.includes('x^4')) {
+                properties.push('Even function candidate');
+            }
+            if (functionStr.includes('x^3') || functionStr.includes('sin(x)')) {
+                properties.push('Odd function candidate');
+            }
+            if (functionStr.includes('sin(') || functionStr.includes('cos(')) {
+                properties.push('Periodic function');
+            }
+            if (functionStr.includes('e^x')) {
+                properties.push('Exponential growth');
+            }
+            if (functionStr.includes('ln(') || functionStr.includes('log(')) {
+                properties.push('Logarithmic function');
+            }
+            
+            return properties.length > 0 ? properties.join(', ') : 'Polynomial function';
+        }
+
+        // Plot function
+        function plotFunction() {
+            try {
+                const functionStr = document.getElementById('graph-function').value;
+                const xMin = parseFloat(document.getElementById('x-min').value);
+                const xMax = parseFloat(document.getElementById('x-max').value);
+                
+                const expr = math.parse(functionStr);
+                const compiled = expr.compile();
+                
+                // Generate data points
+                const xValues = [];
+                const yValues = [];
+                const step = (xMax - xMin) / 500;
+                
+                for (let x = xMin; x <= xMax; x += step) {
+                    try {
+                        const y = compiled.evaluate({x: x});
+                        if (isFinite(y)) {
+                            xValues.push(x);
+                            yValues.push(y);
+                        }
+                    } catch (e) {
+                        // Skip undefined points
+                    }
+                }
+                
+                const trace = {
+                    x: xValues,
+                    y: yValues,
+                    type: 'scatter',
+                    mode: 'lines',
+                    name: `f(x) = ${functionStr}`,
+                    line: {color: '#4facfe', width: 3}
+                };
+                
+                const layout = {
+                    title: `Graph of f(x) = ${functionStr}`,
+                    xaxis: {title: 'x', gridcolor: '#f0f0f0'},
+                    yaxis: {title: 'f(x)', gridcolor: '#f0f0f0'},
+                    plot_bgcolor: 'white',
+                    paper_bgcolor: 'white'
+                };
+                
+                Plotly.newPlot('plot', [trace], layout, {responsive: true});
+            } catch (error) {
+                document.getElementById('plot').innerHTML = 
+                    `<div class="result error">Error plotting function: ${error.message}</div>`;
+            }
+        }
+
+        // Plot derivative
+        function plotDerivative() {
+            try {
+                const functionStr = document.getElementById('diff-graph-function').value;
+                const xMin = parseFloat(document.getElementById('diff-x-min').value);
+                const xMax = parseFloat(document.getElementById('diff-x-max').value);
+                const showOriginal = document.getElementById('diff-show-original').checked;
+                const showDerivative = document.getElementById('diff-show-derivative').checked;
+                
+                const expr = math.parse(functionStr);
+                const compiled = expr.compile();
+                
+                // Calculate derivative
+                const derivativeStr = math.derivative(functionStr, 'x').toString();
+                const derivExpr = math.parse(derivativeStr);
+                const derivCompiled = derivExpr.compile();
+                
+                // Generate data points
+                const xValues = [];
+                const yOriginal = [];
+                const yDerivative = [];
+                const step = (xMax - xMin) / 500;
+                
+                for (let x = xMin; x <= xMax; x += step) {
+                    try {
+                        const original = compiled.evaluate({x: x});
+                        const derivative = derivCompiled.evaluate({x: x});
+                        
+                        if (isFinite(original) && isFinite(derivative)) {
+                            xValues.push(x);
+                            yOriginal.push(original);
+                            yDerivative.push(derivative);
+                        }
+                    } catch (e) {
+                        // Skip undefined points
+                    }
+                }
+                
+                const traces = [];
+                
+                if (showOriginal) {
+                    traces.push({
+                        x: xValues,
+                        y: yOriginal,
+                        type: 'scatter',
+                        mode: 'lines',
+                        name: `f(x) = ${functionStr}`,
+                        line: {color: '#4facfe', width: 3}
+                    });
+                }
+                
+                if (showDerivative) {
+                    traces.push({
+                        x: xValues,
+                        y: yDerivative,
+                        type: 'scatter',
+                        mode: 'lines',
+                        name: `f'(x) = ${derivativeStr}`,
+                        line: {color: '#ff6b6b', width: 3}
+                    });
+                }
+                
+                const layout = {
+                    title: showOriginal && showDerivative 
+                        ? 'Function and Its Derivative' 
+                        : showOriginal ? 'Function' : 'Derivative',
+                    xaxis: {title: 'x', gridcolor: '#f0f0f0'},
+                    yaxis: {title: 'y', gridcolor: '#f0f0f0'},
+                    plot_bgcolor: 'white',
+                    paper_bgcolor: 'white'
+                };
+                
+                Plotly.newPlot('diff-plot', traces, layout, {responsive: true});
+            } catch (error) {
+                document.getElementById('diff-plot').innerHTML = 
+                    `<div class="result error">Error plotting: ${error.message}</div>`;
+            }
+        }
+
+        // Plot integral
+        function plotIntegral() {
+            try {
+                const functionStr = document.getElementById('int-graph-function').value;
+                const xMin = parseFloat(document.getElementById('int-x-min').value);
+                const xMax = parseFloat(document.getElementById('int-x-max').value);
+                const showOriginal = document.getElementById('int-show-original').checked;
+                const showIntegral = document.getElementById('int-show-integral').checked;
+                const showArea = document.getElementById('int-type').value === 'definite' && 
+                                document.getElementById('int-show-area').checked;
+                
+                const expr = math.parse(functionStr);
+                const compiled = expr.compile();
+                
+                // Generate data points
+                const xValues = [];
+                const yOriginal = [];
+                const yIntegral = [];
+                const step = (xMax - xMin) / 500;
+                
+                let integralValue = 0;
+                
+                for (let x = xMin; x <= xMax; x += step) {
+                    try {
+                        const original = compiled.evaluate({x: x});
+                        
+                        if (isFinite(original)) {
+                            xValues.push(x);
+                            yOriginal.push(original);
+                            
+                            // Numerical integration (simple approximation)
+                            if (x > xMin) {
+                                integralValue += original * step;
+                            }
+                            yIntegral.push(integralValue);
+                        }
+                    } catch (e) {
+                        // Skip undefined points
+                    }
+                }
+                
+                const traces = [];
+                
+                if (showOriginal) {
+                    traces.push({
+                        x: xValues,
+                        y: yOriginal,
+                        type: 'scatter',
+                        mode: 'lines',
+                        name: `f(x) = ${functionStr}`,
+                        line: {color: '#4facfe', width: 3}
+                    });
+                    
+                    if (showArea && document.getElementById('int-type').value === 'definite') {
+                        const lowerBound = parseFloat(document.getElementById('lower-bound').value);
+                        const upperBound = parseFloat(document.getElementById('upper-bound').value);
+                        
+                        // Create area trace
+                        const areaX = [];
+                        const areaY = [];
+                        
+                        for (let x = lowerBound; x <= upperBound; x += (upperBound - lowerBound) / 100) {
+                            try {
+                                const y = compiled.evaluate({x: x});
+                                if (isFinite(y)) {
+                                    areaX.push(x);
+                                    areaY.push(y);
+                                }
+                            } catch (e) {
+                                // Skip undefined points
+                            }
+                        }
+                        
+                        traces.push({
+                            x: areaX,
+                            y: areaY,
+                            type: 'scatter',
+                            mode: 'none',
+                            fill: 'tozeroy',
+                            fillcolor: 'rgba(79, 172, 254, 0.3)',
+                            name: 'Area under curve',
+                            showlegend: false
+                        });
+                    }
+                }
+                
+                if (showIntegral) {
+                    traces.push({
+                        x: xValues,
+                        y: yIntegral,
+                        type: 'scatter',
+                        mode: 'lines',
+                        name: '∫f(x)dx (numerical)',
+                        line: {color: '#4ecdc4', width: 3}
+                    });
+                }
+                
+                const layout = {
+                    title: showOriginal && showIntegral 
+                        ? 'Function and Its Integral' 
+                        : showOriginal ? 'Function' : 'Integral',
+                    xaxis: {title: 'x', gridcolor: '#f0f0f0'},
+                    yaxis: {title: 'y', gridcolor: '#f0f0f0'},
+                    plot_bgcolor: 'white',
+                    paper_bgcolor: 'white'
+                };
+                
+                Plotly.newPlot('int-plot', traces, layout, {responsive: true});
+            } catch (error) {
+                document.getElementById('int-plot').innerHTML = 
+                    `<div class="result error">Error plotting: ${error.message}</div>`;
+            }
+        }
+
+        // Plot comparison of function, derivative, and integral
+        function plotComparison() {
+            try {
+                const functionStr = document.getElementById('comp-function').value;
+                const expr = math.parse(functionStr);
+                const compiled = expr.compile();
+                
+                // Calculate derivative and integral
+                const derivativeStr = math.derivative(functionStr, 'x').toString();
+                const derivExpr = math.parse(derivativeStr);
+                const derivCompiled = derivExpr.compile();
+                
+                // For integral, we'll use numerical integration for plotting
+                const xMin = -5, xMax = 5;
+                const step = 0.1;
+                
+                const xValues = [];
+                const yOriginal = [];
+                const yDerivative = [];
+                const yIntegral = [];
+                
+                let integralValue = 0;
+                
+                for (let x = xMin; x <= xMax; x += step) {
+                    try {
+                        const original = compiled.evaluate({x: x});
+                        const derivative = derivCompiled.evaluate({x: x});
+                        
+                        if (isFinite(original) && isFinite(derivative)) {
+                            xValues.push(x);
+                            yOriginal.push(original);
+                            yDerivative.push(derivative);
+                            
+                            // Numerical integration (simple approximation)
+                            if (x > xMin) {
+                                integralValue += original * step;
+                            }
+                            yIntegral.push(integralValue);
+                        }
+                    } catch (e) {
+                        // Skip undefined points
+                    }
+                }
+                
+                const traces = [
+                    {
+                        x: xValues,
+                        y: yOriginal,
+                        type: 'scatter',
+                        mode: 'lines',
+                        name: `f(x) = ${functionStr}`,
+                        line: {color: '#4facfe', width: 3}
+                    },
+                    {
+                        x: xValues,
+                        y: yDerivative,
+                        type: 'scatter',
+                        mode: 'lines',
+                        name: `f'(x) = ${derivativeStr}`,
+                        line: {color: '#ff6b6b', width: 3}
+                    },
+                    {
+                        x: xValues,
+                        y: yIntegral,
+                        type: 'scatter',
+                        mode: 'lines',
+                        name: '∫f(x)dx (numerical)',
+                        line: {color: '#4ecdc4', width: 3}
+                    }
+                ];
+                
+                const layout = {
+                    title: 'Function Comparison: f(x), f\'(x), and ∫f(x)dx',
+                    xaxis: {title: 'x', gridcolor: '#f0f0f0'},
+                    yaxis: {title: 'y', gridcolor: '#f0f0f0'},
+                    plot_bgcolor: 'white',
+                    paper_bgcolor: 'white',
+                    legend: {x: 0, y: 1}
+                };
+                
+                Plotly.newPlot('comparison-plot', traces, layout, {responsive: true});
+            } catch (error) {
+                document.getElementById('comparison-plot').innerHTML = 
+                    `<div class="result error">Error creating comparison plot: ${error.message}</div>`;
+            }
+        }
+
+        // Show result helper
+        function showResult(elementId, content, isError = false) {
+            const element = document.getElementById(elementId);
+            element.textContent = content;
+            element.className = isError ? 'result error' : 'result';
+            element.style.display = 'block';
+        }
+
+        // Initialize with sample calculations
+        window.onload = function() {
+            calculateDerivative();
+            calculateIntegral();
+            analyzeFunction();
+            plotFunction();
+        };
+    </script>
+</body>
+</html>
